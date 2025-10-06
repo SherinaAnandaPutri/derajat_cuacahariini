@@ -1,0 +1,215 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+import datetime
+
+# Daftar lengkap 38 provinsi di Indonesia (per 2023)
+provinsi = [
+    "Aceh",
+    "Sumatera Utara",
+    "Sumatera Barat",
+    "Riau",
+    "Jambi",
+    "Sumatera Selatan",
+    "Bengkulu",
+    "Lampung",
+    "Kepulauan Bangka Belitung",
+    "Kepulauan Riau",
+    "DKI Jakarta",
+    "Jawa Barat",
+    "Jawa Tengah",
+    "DI Yogyakarta",
+    "Jawa Timur",
+    "Banten",
+    "Bali",
+    "Nusa Tenggara Barat",
+    "Nusa Tenggara Timur",
+    "Kalimantan Barat",
+    "Kalimantan Tengah",
+    "Kalimantan Selatan",
+    "Kalimantan Timur",
+    "Kalimantan Utara",
+    "Sulawesi Utara",
+    "Sulawesi Tengah",
+    "Sulawesi Selatan",
+    "Sulawesi Tenggara",
+    "Gorontalo",
+    "Sulawesi Barat",
+    "Maluku",
+    "Maluku Utara",
+    "Papua Barat",
+    "Papua",
+    "Papua Selatan",
+    "Papua Tengah",
+    "Papua Pegunungan",
+    "Papua Barat Daya"
+]
+
+# Fungsi untuk mensimulasikan suhu (°C)
+# Mean disesuaikan berdasarkan wilayah (simulasi: Jawa panas, Papua sejuk, NTT panas kering)
+def simulasi_suhu(prov):
+    # Mean suhu simulasi (°C) berdasarkan kelompok wilayah
+    means = {
+        # Sumatera (tropis, 28-32°C)
+        "Aceh": 29, "Sumatera Utara": 28, "Sumatera Barat": 30, "Riau": 31,
+        "Jambi": 30, "Sumatera Selatan": 29, "Bengkulu": 30, "Lampung": 31,
+        "Kepulauan Bangka Belitung": 30, "Kepulauan Riau": 31,
+        # Jawa (panas urban, 30-33°C)
+        "DKI Jakarta": 32, "Jawa Barat": 31, "Jawa Tengah": 31, "DI Yogyakarta": 32,
+        "Jawa Timur": 32, "Banten": 31,
+        # Bali & NTT (kering-panas, 28-34°C)
+        "Bali": 30, "Nusa Tenggara Barat": 32, "Nusa Tenggara Timur": 33,
+        # Kalimantan (lembab, 28-31°C)
+        "Kalimantan Barat": 29, "Kalimantan Tengah": 28, "Kalimantan Selatan": 30,
+        "Kalimantan Timur": 30, "Kalimantan Utara": 29,
+        # Sulawesi (variatif, 27-31°C)
+        "Sulawesi Utara": 28, "Sulawesi Tengah": 29, "Sulawesi Selatan": 30,
+        "Sulawesi Tenggara": 31, "Gorontalo": 30, "Sulawesi Barat": 29,
+        # Maluku (tropis, 28-30°C)
+        "Maluku": 29, "Maluku Utara": 28,
+        # Papua (pegunungan-sejuk, 22-27°C)
+        "Papua Barat": 26, "Papua": 25, "Papua Selatan": 27, "Papua Tengah": 24,
+        "Papua Pegunungan": 22, "Papua Barat Daya": 26
+    }
+    mean = means.get(prov, 30)  # Default 30°C jika tidak ada
+    std_dev = 2  # Variasi standar (suhu lebih stabil daripada hujan)
+    suhu = np.maximum(15, np.random.normal(mean, std_dev))  # Minimal 15°C
+    return round(suhu, 1)
+
+# Simulasi data untuk semua provinsi
+data_suhu = {prov: simulasi_suhu(prov) for prov in provinsi}
+suhu_list = list(data_suhu.values())
+
+# Tanggal hari ini
+hari_ini = datetime.date.today().strftime("%d %B %Y")
+
+# Fungsi untuk kategori suhu
+def get_kategori(suhu):
+    if suhu < 25:
+        return "Dingin"
+    elif suhu < 30:
+        return "Hangat"
+    else:
+        return "Panas"
+
+# 1. OUTPUT TERMINAL: Tabel Suhu
+print(f"Simulasi Derajat Cuaca (Suhu) Hari Ini ({hari_ini}) - Seluruh Indonesia")
+print("=" * 80)
+print(f"{'Provinsi':<25} {'Suhu (°C)':<10} {'Kategori'}")
+print("-" * 80)
+for prov in provinsi:
+    suhu = data_suhu[prov]
+    kat = get_kategori(suhu)
+    print(f"{prov:<25} {suhu:<10} {kat}")
+
+rata_rata = np.mean(suhu_list)
+kategori_nasional = get_kategori(rata_rata)
+print(f"\n{'-'*80}")
+print(f"Rata-rata Nasional: {rata_rata:.1f}°C ({kategori_nasional})")
+
+# 2. GRAFIK MANUAL: ASCII Bar Chart di Terminal (skala 15-40°C, '#' = 1°C)
+print(f"\n2. GRAFIK MANUAL (ASCII Bar Chart) - Suhu per Provinsi")
+print(f"Skala: # = 1°C (dari 15°C baseline). Provinsi disingkat.")
+print("=" * 80)
+min_suhu = 15
+for i, prov in enumerate(provinsi):
+    suhu = data_suhu[prov]
+    bar_length = int(suhu - min_suhu)  # Panjang bar dari baseline 15°C
+    prov_short = prov[:15] + "..." if len(prov) > 15 else prov
+    print(f"{prov_short:<20} |{'#' * bar_length} {suhu}°C ({get_kategori(suhu)})")
+
+# 3. GRAFIK OTOMATIS: Bar Chart Horizontal dengan Matplotlib
+plt.figure(figsize=(12, 10))
+bars = plt.barh(provinsi, suhu_list, color='orange', edgecolor='red', alpha=0.7)
+plt.title(f'Simulasi Derajat Cuaca Hari Ini ({hari_ini}) - Seluruh Indonesia', fontsize=16, fontweight='bold')
+plt.xlabel('Suhu (°C)', fontsize=12)
+plt.ylabel('Provinsi', fontsize=12)
+plt.grid(axis='x', linestyle='--', alpha=0.3)
+plt.axvline(rata_rata, color='red', linestyle='--', label=f'Rata-rata: {rata_rata:.1f}°C')
+
+# Label nilai di ujung bar
+for bar, val in zip(bars, suhu_list):
+    plt.text(val + 0.2, bar.get_y() + bar.get_height()/2, f'{val}°C', 
+             ha='left', va='center', fontsize=8)
+
+plt.text(0.02, 0.98, f'Rata-rata Nasional: {rata_rata:.1f}°C ({kategori_nasional})', 
+         transform=plt.gca().transAxes, fontsize=12, verticalalignment='top',
+         bbox=dict(boxstyle='round', facecolor='yellow', alpha=0.8))
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+# 4. ANIMASI 1: Fluktuasi Suhu Nasional (bergerak seperti gelombang harian)
+# Simulasi suhu berubah sepanjang hari (sinusoidal + noise untuk efek dinamis)
+fig1, ax1 = plt.subplots(figsize=(10, 6))
+ax1.set_xlim(0, 24)  # Jam 0-24
+ax1.set_ylim(20, 35)  # Rentang suhu
+ax1.set_title(f'Animasi Fluktuasi Suhu Nasional ({kategori_nasional} - {rata_rata:.1f}°C)', fontsize=14)
+ax1.set_xlabel('Jam Hari Ini')
+ax1.set_ylabel('Suhu (°C)')
+ax1.grid(True, alpha=0.3)
+ax1.axhline(rata_rata, color='red', linestyle='--', label=f'Rata-rata: {rata_rata:.1f}°C')
+
+# Data awal: gelombang sinusoidal berdasarkan rata-rata + variasi
+t = np.linspace(0, 24, 100)
+suhu_base = rata_rata + 5 * np.sin(2 * np.pi * t / 24)  # Puncak siang, rendah malam
+line, = ax1.plot(t, suhu_base, 'b-', linewidth=2, label='Fluktuasi Suhu')
+
+ax1.legend()
+plt.tight_layout()
+
+def update_fluktuasi(frame):
+    # Tambah noise acak untuk efek "bergerak" (update real-time)
+    noise = np.random.normal(0, 0.5, len(t))
+    suhu_animated = suhu_base + noise
+    line.set_ydata(suhu_animated)
+    ax1.set_title(f'Animasi Fluktuasi Suhu Nasional - Frame {frame} ({kategori_nasional})', fontsize=14)
+    return line,
+
+ani1 = FuncAnimation(fig1, update_fluktuasi, frames=300, interval=50, blit=True, repeat=True)
+plt.show()
+
+# 5. ANIMASI 2: Termometer Nasional (bergerak naik-turun)
+fig2, ax2 = plt.subplots(figsize=(6, 8))
+ax2.set_xlim(0, 1)
+ax2.set_ylim(0, 40)
+ax2.set_title(f'Animasi Termometer Nasional ({kategori_nasional} - {rata_rata:.1f}°C)', fontsize=14)
+ax2.set_xlabel('Skala Termometer')
+ax2.set_ylabel('Suhu (°C)')
+ax2.grid(True, alpha=0.3)
+ax2.set_facecolor('lightyellow')
+
+# Gambar termometer sederhana (rect + garis)
+therm_base = plt.Rectangle((0.2, 0), 0.1, 40, fc='white', ec='black')
+ax2.add_patch(therm_base)
+bulb = plt.Circle((0.25, 0), 0.15, fc='red', ec='black')
+ax2.add_patch(bulb)
+
+# Level mercury (animasi naik-turun)
+mercury_level = rata_rata
+mercury = plt.Rectangle((0.22, 0), 0.06, mercury_level, fc='red')
+ax2.add_patch(mercury)
+ax2.text(0.5, rata_rata + 1, f'{rata_rata:.1f}°C', ha='center', fontsize=12)
+
+def update_termometer(frame):
+    # Fluktuasi acak ±2°C untuk efek bergerak
+    global mercury_level
+    mercury_level = rata_rata + np.random.normal(0, 2)
+    mercury_level = np.clip(mercury_level, 20, 35)  # Batasi rentang
+    mercury.set_height(mercury_level)
+    ax2.patches[1].center = (0.25, 0)  # Bulb tetap
+    ax2.text(0.5, mercury_level + 1, f'{mercury_level:.1f}°C', ha='center', fontsize=12)
+    ax2.set_title(f'Animasi Termometer - Frame {frame} ({kategori_nasional})', fontsize=14)
+    return mercury,
+
+ani2 = FuncAnimation(fig2, update_termometer, frames=200, interval=100, blit=False, repeat=True)
+plt.tight_layout()
+plt.show()
+
+# Uncomment untuk simpan animasi (pip install pillow)
+# ani1.save('fluktuasi_suhu.gif', writer='pillow', fps=20)
+# ani2.save('termometer_suhu.gif', writer='pillow', fps=10)
+
+print(f"\nSimulasi selesai! Rata-rata suhu nasional: {rata_rata:.1f}°C ({kategori_nasional})")
+print("Catatan: Ini adalah simulasi acak. Gunakan data BMKG untuk suhu akurat!")
+
